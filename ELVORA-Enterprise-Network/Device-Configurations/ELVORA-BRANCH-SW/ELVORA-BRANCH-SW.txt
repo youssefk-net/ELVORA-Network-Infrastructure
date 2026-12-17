@@ -1,0 +1,13 @@
+! ============================================================
+! Device : ELVORA-BRANCH-SW
+! Project: ELVORA Enterprise Network
+! Note   : Documented configuration. Secrets are replaced with <hidden>.
+! ============================================================
+!
+hostname ELVORA-BRANCH-SW
+!
+! Branch LAN is a single flat network (10.20.80.0/24), no VLANs.
+! Fa0/1  -> PC-BRANCH
+! Fa0/24 -> ELVORA-BRANCH-R2 G0/1
+!
+end

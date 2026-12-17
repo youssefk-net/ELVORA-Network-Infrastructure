@@ -1,0 +1,49 @@
+! ============================================================
+! Device : ELVORA-R1
+! Project: ELVORA Enterprise Network
+! Note   : Documented configuration. Secrets are replaced with <hidden>.
+! ============================================================
+!
+hostname ELVORA-R1
+!
+ip domain-name elvora.local
+ip ssh version 2
+username admin secret 5 <hidden>
+enable secret 5 <hidden>
+service password-encryption
+!
+line vty 0 4
+ login local
+ transport input ssh
+!
+interface GigabitEthernet0/0
+ description Link to ELVORA-CORE
+ ip address 10.10.100.1 255.255.255.252
+ ip nat inside
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description Link to Branch R2
+ ip address 10.10.200.1 255.255.255.252
+ ip nat inside
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Link to ISP
+ ip address 203.0.113.1 255.255.255.252
+ ip nat outside
+ no shutdown
+!
+router ospf 1
+ router-id 2.2.2.2
+ network 10.10.100.0 0.0.0.3 area 0
+ network 10.10.200.0 0.0.0.3 area 0
+ default-information originate
+!
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+ip route 0.0.0.0 0.0.0.0 203.0.113.2
+!
+access-list 1 permit 10.10.0.0 0.0.255.255
+access-list 1 permit 10.20.0.0 0.0.255.255
+!
+end

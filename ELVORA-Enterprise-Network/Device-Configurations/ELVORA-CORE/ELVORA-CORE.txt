@@ -1,0 +1,146 @@
+! ============================================================
+! Device : ELVORA-CORE
+! Project: ELVORA Enterprise Network
+! Note   : Documented configuration. Secrets are replaced with <hidden>.
+! ============================================================
+!
+hostname ELVORA-CORE
+!
+ip domain-name elvora.local
+ip ssh version 2
+username admin secret 5 <hidden>
+enable secret 5 <hidden>
+service password-encryption
+!
+line vty 0 4
+ login local
+ transport input ssh
+!
+ip routing
+!
+vlan 10
+ name HR
+vlan 20
+ name Finance
+vlan 30
+ name IT
+vlan 40
+ name Development
+vlan 50
+ name Cybersecurity
+vlan 60
+ name DataCenter
+vlan 70
+ name Guest
+vlan 99
+ name Management
+!
+ip dhcp excluded-address 10.10.10.1 10.10.10.20
+ip dhcp excluded-address 10.10.20.1 10.10.20.20
+ip dhcp excluded-address 10.10.30.1 10.10.30.20
+ip dhcp excluded-address 10.10.40.1 10.10.40.20
+ip dhcp excluded-address 10.10.50.1 10.10.50.20
+ip dhcp excluded-address 10.10.60.1 10.10.60.20
+ip dhcp excluded-address 10.10.70.1 10.10.70.20
+ip dhcp excluded-address 10.10.99.1 10.10.99.20
+!
+ip dhcp pool HR
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ dns-server 10.10.60.10
+ip dhcp pool FINANCE
+ network 10.10.20.0 255.255.255.0
+ default-router 10.10.20.1
+ dns-server 10.10.60.10
+ip dhcp pool IT
+ network 10.10.30.0 255.255.255.0
+ default-router 10.10.30.1
+ dns-server 10.10.60.10
+ip dhcp pool DEVELOPMENT
+ network 10.10.40.0 255.255.255.0
+ default-router 10.10.40.1
+ dns-server 10.10.60.10
+ip dhcp pool CYBERSECURITY
+ network 10.10.50.0 255.255.255.0
+ default-router 10.10.50.1
+ dns-server 10.10.60.10
+ip dhcp pool GUEST
+ network 10.10.70.0 255.255.255.0
+ default-router 10.10.70.1
+ dns-server 10.10.60.10
+ip dhcp pool MANAGEMENT
+ network 10.10.99.0 255.255.255.0
+ default-router 10.10.99.1
+ dns-server 10.10.60.10
+!
+interface FastEthernet0/1
+ description Trunk to ELVORA-SW1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/2
+ description Trunk to ELVORA-SW2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ description Link to ELVORA-R1
+ no switchport
+ ip address 10.10.100.2 255.255.255.252
+ no shutdown
+!
+interface Vlan10
+ ip address 10.10.10.1 255.255.255.0
+ no shutdown
+!
+interface Vlan20
+ ip address 10.10.20.1 255.255.255.0
+ no shutdown
+!
+interface Vlan30
+ ip address 10.10.30.1 255.255.255.0
+ no shutdown
+!
+interface Vlan40
+ ip address 10.10.40.1 255.255.255.0
+ no shutdown
+!
+interface Vlan50
+ ip address 10.10.50.1 255.255.255.0
+ no shutdown
+!
+interface Vlan60
+ ip address 10.10.60.1 255.255.255.0
+ no shutdown
+!
+interface Vlan70
+ ip address 10.10.70.1 255.255.255.0
+ ip access-group GUEST-ACL in
+ no shutdown
+!
+interface Vlan99
+ ip address 10.10.99.1 255.255.255.0
+ no shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ network 10.10.10.0 0.0.0.255 area 0
+ network 10.10.20.0 0.0.0.255 area 0
+ network 10.10.30.0 0.0.0.255 area 0
+ network 10.10.40.0 0.0.0.255 area 0
+ network 10.10.50.0 0.0.0.255 area 0
+ network 10.10.60.0 0.0.0.255 area 0
+ network 10.10.70.0 0.0.0.255 area 0
+ network 10.10.99.0 0.0.0.255 area 0
+ network 10.10.100.0 0.0.0.3 area 0
+!
+ip route 0.0.0.0 0.0.0.0 10.10.100.1
+!
+ip access-list extended GUEST-ACL
+ permit udp 10.10.70.0 0.0.0.255 host 10.10.60.10 eq 53
+ permit udp any eq bootpc any eq bootps
+ deny ip 10.10.70.0 0.0.0.255 10.10.0.0 0.0.255.255
+ deny ip 10.10.70.0 0.0.0.255 10.20.0.0 0.0.255.255
+ permit ip any any
+!
+end

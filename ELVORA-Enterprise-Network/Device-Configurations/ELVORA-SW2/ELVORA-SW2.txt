@@ -1,0 +1,92 @@
+! ============================================================
+! Device : ELVORA-SW2
+! Project: ELVORA Enterprise Network
+! Note   : Documented configuration. Secrets are replaced with <hidden>.
+! ============================================================
+!
+hostname ELVORA-SW2
+!
+ip domain-name elvora.local
+ip ssh version 2
+username admin secret 5 <hidden>
+enable secret 5 <hidden>
+service password-encryption
+!
+line vty 0 4
+ login local
+ transport input ssh
+!
+vlan 10
+ name HR
+vlan 20
+ name Finance
+vlan 30
+ name IT
+vlan 40
+ name Development
+vlan 50
+ name Cybersecurity
+vlan 60
+ name DataCenter
+vlan 70
+ name Guest
+vlan 99
+ name Management
+!
+interface FastEthernet0/1
+ description PC-CYBER
+ switchport mode access
+ switchport access vlan 50
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+!
+interface FastEthernet0/2
+ description PC-DATA
+ switchport mode access
+ switchport access vlan 60
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+!
+interface FastEthernet0/3
+ description PC-GUEST
+ switchport mode access
+ switchport access vlan 70
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+!
+interface FastEthernet0/4
+ description PC-MGMT
+ switchport mode access
+ switchport access vlan 99
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+!
+interface FastEthernet0/5
+ description ELVORA-SERVER
+ switchport mode access
+ switchport access vlan 60
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+!
+interface FastEthernet0/24
+ description Trunk to ELVORA-CORE
+ switchport mode trunk
+!
+interface Vlan99
+ description Management
+ ip address 10.10.99.12 255.255.255.0
+ no shutdown
+!
+ip default-gateway 10.10.99.1
+!
+end
